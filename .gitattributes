@@ -1,0 +1,11 @@
+* text=auto
+*.cs text eol=crlf
+*.ps1 text eol=crlf
+*.xaml text eol=crlf
+*.manifest text eol=crlf
+*.md text eol=lf
+*.txt text eol=crlf
+Fonts/OFL.txt -text -whitespace
+*.ico binary
+*.png binary
+*.ttf binary

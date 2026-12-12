@@ -1,0 +1,47 @@
+CODEX USAGE 1.2.0
+Strawberry Kitten for Windows 11 x64
+
+GET STARTED
+
+1. Extract the complete ZIP to a folder you want to keep.
+2. Use Codex Desktop or the CLI under your own Windows account.
+3. Double-click Codex Usage.exe.
+
+You need .NET Framework 4.8 or newer. No administrator privileges or
+separate API key are needed. This release is unsigned. To check your copy,
+compare the ZIP's SHA-256 hash with SHA256SUMS.txt on the release page.
+
+CONTROLS
+
+Drag the center to move. Drag a pink corner to resize.
+Hover over the token value for the exact count.
+Hover over the kitten to make her smile.
+Double-click the center to hide the panel. Tracking continues.
+Hover over the tray kitten or hold for 0.3 seconds to peek at usage.
+Short-click the tray kitten to show or hide the panel.
+Right-click the panel or tray kitten and choose Exit to stop the app.
+
+If the kitten is missing, look under the ^ arrow in the Windows tray.
+Opening the app again brings back the running instance.
+
+WHAT IS COUNTED
+
+Total tokens and API value cover today's local gpt-6.3-astra records.
+API value is an estimate in USD. Your actual bill can be different.
+Weekly remaining covers the Codex account. A dash means no current reading.
+Numbers change when Codex writes a usage record.
+
+DOWNLOAD THIS VERSION AGAIN
+https://github.com/nguyenducthinh7705-ux/codex-usage/releases/tag/v1.2.0
+
+LATEST WINDOWS DOWNLOAD
+https://github.com/nguyenducthinh7705-ux/codex-usage/releases/latest/download/Codex-Usage-Windows-x64.zip
+
+START MENU SHORTCUT, TROUBLESHOOTING, UPDATES AND UNINSTALL
+https://github.com/nguyenducthinh7705-ux/codex-usage/blob/main/docs/Guide.md
+
+PROJECT AND SOURCE
+https://github.com/nguyenducthinh7705-ux/codex-usage
+
+Nunito is bundled under the SIL Open Font License. See OFL.txt.
+Codex Usage is an independent project and is not endorsed by OpenAI.

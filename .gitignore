@@ -1,0 +1,21 @@
+# Local builds and test output
+/bin/
+/work/
+/dist/
+/.vs/
+/obj/
+*.user
+*.suo
+*.pdb
+*.exe
+*.zip
+
+# Account-specific settings and local session data
+.env
+.env.*
+.codex/
+*.jsonl
+*.log
+position.txt
+Thumbs.db
+.DS_Store
