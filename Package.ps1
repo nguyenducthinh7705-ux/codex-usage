@@ -13,7 +13,7 @@ if (-not $UseExistingBuild) {
 }
 
 $version = (Get-Item -LiteralPath $exe).VersionInfo.FileVersion
-if ($version -ne '1.2.0.0') { throw "Expected a 1.2.0 build, found $version." }
+if ($version -ne '1.3.0.0') { throw "Expected a 1.3.0 build, found $version." }
 [void][IO.Directory]::CreateDirectory($dist)
 $members = @($exe, (Join-Path $root 'START-HERE.txt'), (Join-Path $root 'Fonts\OFL.txt'))
 Compress-Archive -LiteralPath $members -DestinationPath $archive -CompressionLevel Optimal -Force

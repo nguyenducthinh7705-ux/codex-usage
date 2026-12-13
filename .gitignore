@@ -14,6 +14,10 @@
 .env
 .env.*
 .codex/
+.hermes/
+state.db
+state.db-*
+agent.log.*
 *.jsonl
 *.log
 position.txt

@@ -79,9 +79,9 @@ namespace CodexUsage
 
         // Standard USD per million. Cached input is part of input, and reasoning is part of output.
         // https://developers.openai.com/api/docs/models/gpt-6.3-astra
-        internal static decimal Price(long input, long cached, long output, long writes)
+        internal static decimal Price(long input, long cached, long output, long writes, bool individual=true)
         {
-            bool extended = input > 272000L;
+            bool extended = individual && input > 272000L;
             long nonCached = input - cached;
             writes = Math.Min(Math.Max(writes,0), nonCached);
             decimal prompt = (nonCached - writes) * 8m + cached * 0.40m + writes * 10m;
@@ -106,21 +106,23 @@ namespace CodexUsage
         internal long Total;
         internal decimal Value;
         internal Weekly Week;
-        internal bool Incomplete;
+        internal bool Incomplete, TokenPartial, PricePartial;
         internal string Account;
         internal DateTime Date;
         internal int Count;
-        internal string TokenText { get { return Total.ToString("N0", CultureInfo.InvariantCulture); } }
+        internal string TokenText { get { return Total.ToString("N0", CultureInfo.InvariantCulture) + (TokenPartial ? "+" : ""); } }
         internal string ShortTokens
         {
             get
             {
-                if (Total >= 1000000000L) return (Total / 1000000000m).ToString("0.0000",CultureInfo.InvariantCulture) + "B";
-                if (Total >= 1000000L) return Math.Min(999.99m, Total / 1000000m).ToString("0.00",CultureInfo.InvariantCulture) + "M";
+                string suffix=TokenPartial ? "+" : "";
+                if (Total >= 1000000000L) return (Total / 1000000000m).ToString("0.0000",CultureInfo.InvariantCulture) + "B" + suffix;
+                if (Total >= 1000000L) return Math.Min(999.99m, Total / 1000000m).ToString("0.00",CultureInfo.InvariantCulture) + "M" + suffix;
                 return TokenText;
             }
         }
-        internal string ValueText { get { return "$" + Value.ToString("N2", CultureInfo.InvariantCulture); } }
+        internal string ValueText { get { return PricePartial && Value==0 ? "\u2014" :
+            "$" + Value.ToString("N2", CultureInfo.InvariantCulture) + (PricePartial ? "+" : ""); } }
         internal string WeekText { get { return Week == null ? "\u2014" : Week.Remaining.ToString("0.#", CultureInfo.InvariantCulture) + "%"; } }
     }
 

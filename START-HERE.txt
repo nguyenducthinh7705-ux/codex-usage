@@ -1,10 +1,10 @@
-CODEX USAGE 1.2.0
+CODEX USAGE 1.3.0
 Strawberry Kitten for Windows 11 x64
 
 GET STARTED
 
 1. Extract the complete ZIP to a folder you want to keep.
-2. Use Codex Desktop or the CLI under your own Windows account.
+2. Use Codex Desktop, the Codex CLI or Hermes Agent on this Windows account.
 3. Double-click Codex Usage.exe.
 
 You need .NET Framework 4.8 or newer. No administrator privileges or
@@ -26,13 +26,15 @@ Opening the app again brings back the running instance.
 
 WHAT IS COUNTED
 
-Total tokens and API value cover today's local gpt-6.3-astra records.
-API value is an estimate in USD. Your actual bill can be different.
-Weekly remaining covers the Codex account. A dash means no current reading.
-Numbers change when Codex writes a usage record.
+One total combines today's local Codex gpt-6.3-astra and Hermes calls.
+The app finds Hermes automatically in %LOCALAPPDATA%\hermes or HERMES_HOME.
+Cached input and reasoning count once. New records appear after each call.
+API value estimates the cost of those tokens in USD. Your bill may differ.
+Weekly remaining comes from the Codex account. Other providers have their
+own limits. A plus marks a partial figure. A dash means no reading yet.
 
 DOWNLOAD THIS VERSION AGAIN
-https://github.com/nguyenducthinh7705-ux/codex-usage/releases/tag/v1.2.0
+https://github.com/nguyenducthinh7705-ux/codex-usage/releases/tag/v1.3.0
 
 LATEST WINDOWS DOWNLOAD
 https://github.com/nguyenducthinh7705-ux/codex-usage/releases/latest/download/Codex-Usage-Windows-x64.zip
@@ -44,4 +46,4 @@ PROJECT AND SOURCE
 https://github.com/nguyenducthinh7705-ux/codex-usage
 
 Nunito is bundled under the SIL Open Font License. See OFL.txt.
-Codex Usage is an independent project and is not endorsed by OpenAI.
+Codex Usage is independent of OpenAI and Nous Research.

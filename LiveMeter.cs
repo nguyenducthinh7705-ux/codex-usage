@@ -13,6 +13,7 @@ namespace CodexUsage
         private readonly object sync = new object();
         private HashSet<string> changedPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly SessionSource source;
+        private readonly HermesSource hermes;
         private readonly Action<Summary> onUpdate;
         private readonly Thread worker;
         private readonly string root;
@@ -20,7 +21,7 @@ namespace CodexUsage
         private volatile bool stopping;
         private int discover = 1;
         private int fetching;
-        private DateTime nextQuota;
+        private DateTime nextQuota, lastQuota;
         private Weekly latest;
         private string account;
         private bool fresh;
@@ -30,11 +31,12 @@ namespace CodexUsage
             if (!string.IsNullOrWhiteSpace(custom) && Path.IsPathRooted(custom)) return custom;
             return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".codex");
         }
-        internal LiveMeter(Action<Summary> publish) : this(LocalHome(), true, publish) { }
-        internal LiveMeter(string home, bool enableQuota, Action<Summary> publish)
+        internal LiveMeter(Action<Summary> publish) : this(LocalHome(), true, publish, HermesSource.LocalHome()) { }
+        internal LiveMeter(string home, bool enableQuota, Action<Summary> publish, string hermesHome=null)
         {
             root = home; allowQuota = enableQuota;
             source = new SessionSource(home);
+            if (!string.IsNullOrEmpty(hermesHome)) hermes=new HermesSource(hermesHome,Signal);
             onUpdate = publish;
             worker = new Thread(Run) { IsBackground = true, Name = "Codex usage reader", Priority = ThreadPriority.BelowNormal };
         }
@@ -76,6 +78,7 @@ namespace CodexUsage
         private void ReadQuota(DateTime now)
         {
             if (!allowQuota || stopping || now < nextQuota || Interlocked.CompareExchange(ref fetching,1,0) != 0) return;
+            lastQuota = now;
             nextQuota = now.AddMinutes(2);
             ThreadPool.QueueUserWorkItem(delegate
             {
@@ -115,7 +118,20 @@ namespace CodexUsage
                             changedPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                         }
                     }
-                    bool needsUpdate = source.Poll(now, Interlocked.Exchange(ref discover,0) != 0, null, touched);
+                    bool force = Interlocked.Exchange(ref discover,0) != 0;
+                    bool needsUpdate = source.Poll(now, force, null, touched);
+                    if (hermes!=null)
+                    {
+                        needsUpdate |= hermes.Poll(now,force);
+                        // Ask the existing account endpoint again after activity.
+                        // Never subtract local token totals from a percentage.
+                        if (allowQuota && hermes.NewCodexCalls)
+                        {
+                            DateTime check=now.AddSeconds(2);
+                            if (check<lastQuota.AddSeconds(30)) check=lastQuota.AddSeconds(30);
+                            if (check<nextQuota) nextQuota=check;
+                        }
+                    }
                     Weekly snapshot;
                     string active;
                     lock (sync)
@@ -126,7 +142,7 @@ namespace CodexUsage
                     }
                     if (previous == null || needsUpdate || reset || (now-lastPublish).TotalSeconds >= 60)
                     {
-                        Summary report = source.Build(now,active,snapshot);
+                        Summary report = source.Build(now,active,snapshot,hermes);
                         if (report.Week != null && report.Week.ExpiresUtc < nextQuota)
                             nextQuota = report.Week.ExpiresUtc;
                         if (!stopping) onUpdate(report);
@@ -143,6 +159,7 @@ namespace CodexUsage
                 if (wake.WaitOne(450) && !stopping) Thread.Sleep(45);
             }
             foreach (FileSystemWatcher w in observers) w.Dispose();
+            if (hermes!=null) hermes.Dispose();
         }
         public void Dispose()
         {

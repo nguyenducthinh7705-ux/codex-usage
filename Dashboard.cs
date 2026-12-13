@@ -17,6 +17,7 @@ namespace CodexUsage
         internal readonly Grid Panel;
         private readonly TextBlock tokens, price, week;
         private readonly ToolTip detail = new ToolTip();
+        private readonly ToolTip moneyTip = new ToolTip();
         private readonly ToolTip weeklyTip = new ToolTip();
         private readonly Canvas eyes, heart, kitten;
         private readonly System.Windows.Shapes.Path smile;
@@ -36,8 +37,10 @@ namespace CodexUsage
             detail.Style = hint;
             weeklyTip.Style = hint;
             tokens.ToolTip = detail;
-            detail.Content = "Reading today's local Codex usage";
-            price.ToolTip = new ToolTip { Style=hint, Content = "Today's estimated API value at Standard rates in USD" };
+            detail.Content = "Reading today's local usage";
+            moneyTip.Style=hint;
+            moneyTip.Content = "Today's estimated API value in USD";
+            price.ToolTip = moneyTip;
             week.ToolTip = weeklyTip;
             weeklyTip.Content = "Weekly allowance remaining for this Codex account";
             kitten = (Canvas)Panel.FindName("Kitten");
@@ -96,7 +99,10 @@ namespace CodexUsage
         {
             string tokenText = data.Incomplete ? "\u2014" : data.ShortTokens;
             string priceText = data.Incomplete ? "\u2014" : data.ValueText;
-            string full = data.Incomplete ? "Waiting for local Codex sessions" : data.TokenText + " tokens today";
+            string full = data.Incomplete ? "Waiting for local usage" : data.TokenText + " tokens today";
+            if (data.TokenPartial) full+="\nSome local usage could not be confirmed.";
+            moneyTip.Content=data.PricePartial ? "Partial estimate in USD\nSome usage could not be priced." :
+                "Today's estimated API value in USD";
             if (tokens.Text != tokenText) tokens.Text = tokenText;
             if (price.Text != priceText) price.Text = priceText;
             if (week.Text != data.WeekText) week.Text = data.WeekText;

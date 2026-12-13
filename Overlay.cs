@@ -13,9 +13,9 @@ using Forms = System.Windows.Forms;
 using Drawing = System.Drawing;
 
 [assembly: AssemblyTitle("Codex Usage")]
-[assembly: AssemblyDescription("Local real-time Codex usage overlay")]
+[assembly: AssemblyDescription("Local Codex and Hermes Agent usage overlay")]
 [assembly: AssemblyProduct("Codex Usage")]
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
 
 namespace CodexUsage
 {
@@ -91,7 +91,7 @@ namespace CodexUsage
                                                         "CodexUsage","position.txt");
 
         internal Overlay() : this(null,null) { }
-        internal Overlay(string localSessionPath, string settingsFile)
+        internal Overlay(string localSessionPath, string settingsFile, string hermesHome=null)
         {
             if (settingsFile != null) location = settingsFile;
             Title = "Codex Usage";
@@ -152,7 +152,7 @@ namespace CodexUsage
                     tray.Apply(update);
                 });
             };
-            meter = localSessionPath == null ? new LiveMeter(publish) : new LiveMeter(localSessionPath,false,publish);
+            meter = localSessionPath == null ? new LiveMeter(publish) : new LiveMeter(localSessionPath,false,publish,hermesHome);
         }
 
         private void Ui(Action action)

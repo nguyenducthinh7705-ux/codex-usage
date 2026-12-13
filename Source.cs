@@ -93,7 +93,7 @@ namespace CodexUsage
             return publish;
         }
 
-        internal Summary Build(DateTime nowUtc, string account, Weekly live)
+        internal Summary Build(DateTime nowUtc, string account, Weekly live, HermesSource hermes=null)
         {
             if (string.IsNullOrEmpty(account)) // Offline: use the most recently active local account.
             {
@@ -102,7 +102,8 @@ namespace CodexUsage
                     if (!string.IsNullOrEmpty(c.Account) && c.LastRecord > last)
                     { last = c.LastRecord; account = c.Account; }
             }
-            Summary summary = new Summary { Account = account, Date = day, Incomplete = bad };
+            bool hermesOnly=hermes!=null && hermes.Available && !Directory.Exists(Path.Combine(root,"sessions"));
+            Summary summary = new Summary { Account = account, Date = day, Incomplete = bad && !hermesOnly };
             if (live != null && live.IsCurrent(nowUtc) && live.Account == account) summary.Week = live;
             ids.Clear();
             foreach (Cursor c in files.Values)
@@ -116,6 +117,16 @@ namespace CodexUsage
                     if (!ids.Add(u.Id)) continue;
                     summary.Count++; summary.Total += u.Tokens; summary.Value += u.Dollars;
                 }
+            }
+            if (hermes!=null)
+            {
+                if (summary.Incomplete && hermes.Available)
+                {
+                    summary.Incomplete=false;
+                    summary.TokenPartial=summary.PricePartial=true;
+                }
+                try { hermes.Merge(summary,ids); }
+                catch (Exception) { summary.TokenPartial=summary.PricePartial=true; }
             }
             return summary;
         }
@@ -189,7 +200,7 @@ namespace CodexUsage
                     }
                     p.BeginErrorReadLine(); p.BeginOutputReadLine();
                     p.StandardInput.AutoFlush = true;
-                    p.StandardInput.WriteLine(@"{""method"":""initialize"",""id"":1,""params"":{""clientInfo"":{""name"":""astra_usage_overlay"",""version"":""1.0.0"",""title"":""Codex Usage""}}}");
+                    p.StandardInput.WriteLine(@"{""method"":""initialize"",""id"":1,""params"":{""clientInfo"":{""name"":""astra_usage_overlay"",""version"":""1.3.0"",""title"":""Codex Usage""}}}");
                     if (!ready.WaitOne(4500) || !accepted) return null;
                     p.StandardInput.WriteLine(@"{""method"":""initialized"",""params"":{}}");
                     p.StandardInput.WriteLine(@"{""method"":""account/rateLimits/read"",""id"":2}");

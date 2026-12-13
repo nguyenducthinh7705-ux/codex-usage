@@ -1,5 +1,16 @@
 # Release notes
 
+## 1.3.0 · Hermes Agent
+
+[Windows ZIP](https://github.com/nguyenducthinh7705-ux/codex-usage/releases/download/v1.3.0/Codex-Usage-Windows-x64.zip) · [Source](https://github.com/nguyenducthinh7705-ux/codex-usage/archive/refs/tags/v1.3.0.zip) · [Setup guide](docs/Guide.md)
+
+- Add Hermes Agent calls to the existing token and API value rows, including the tray preview.
+- Combine live call logs with read-only SQLite counters for main sessions, subagents, and auxiliary work. Deduplicate shared response IDs, rotated logs, and overlapping counters.
+- Apply cache rates and long-context thresholds per request when available. Mark partial figures with **+** if the records cannot establish a full amount.
+- Refresh the existing Codex weekly reading after activity through that account. Other providers keep their own limits.
+
+To upgrade, choose **Exit**, replace the extracted files in the same folder, and reopen **Codex Usage.exe**. Your shortcut, position, and scale carry over.
+
 ## 1.2.0 · Strawberry Kitten
 
 [Windows ZIP](https://github.com/nguyenducthinh7705-ux/codex-usage/releases/download/v1.2.0/Codex-Usage-Windows-x64.zip) · [Source](https://github.com/nguyenducthinh7705-ux/codex-usage/archive/refs/tags/v1.2.0.zip) · [Setup guide](docs/Guide.md)

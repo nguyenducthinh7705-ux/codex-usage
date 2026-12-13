@@ -24,6 +24,7 @@ class WindowTests {
  static string temp=Path.Combine(Path.GetFullPath("work"),"widget_"+Guid.NewGuid().ToString("N").Substring(0,8));
  static string location=Path.Combine(temp,"position.txt");
  static string log=Path.Combine(temp,"sessions","rollout-"+id+".jsonl");
+ static string hermes=Path.Combine(temp,"hermes");
  static Overlay widget;
  static Application app;
  static int result=1;
@@ -46,7 +47,7 @@ class WindowTests {
     Check(test(),label+" ("+clock.ElapsedMilliseconds+"ms)");
  }
  static Overlay NewWindow(){
-    var o=new Overlay(temp,location);
+    var o=new Overlay(temp,location,hermes);
     o.Opacity=0; o.IsHitTestVisible=false; o.ShowActivated=false;
     return o;
  }
@@ -119,6 +120,7 @@ class WindowTests {
  static int Main(){
     AppContext.SetSwitch("Switch.System.Windows.DoNotScaleForDpiChanges",false);
     Directory.CreateDirectory(Path.GetDirectoryName(log));
+    Directory.CreateDirectory(Path.Combine(hermes,"logs"));
     File.WriteAllText(location,"160,160,1");
     Record("first",1234567);
     app = new Application {ShutdownMode=ShutdownMode.OnExplicitShutdown};
@@ -193,10 +195,17 @@ class WindowTests {
         await Until(()=>Label("TokenValue").Text=="1.33M","background reader continues while window is hidden");
         var nativeTray=Get<StrawberryTray>("tray");
         Check(nativeTray.Preview.IsVisible && nativeTray.Preview.Card.Readout.StartsWith("1.33M  |  "+Label("PriceValue").Text),"open tray card updates on a real fixture append");
+        string when=DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss,fff",CultureInfo.InvariantCulture);
+        File.AppendAllText(Path.Combine(hermes,"logs","agent.log"),when+
+            " INFO [kitten] agent.conversation_loop: API call #1: model=gpt-6.3-astra provider=openai-codex in=99000 out=1000 total=100000 latency=0.3s cache=60000/99000 (61%) id=unique-hermes\n");
+        await Until(()=>Label("TokenValue").Text=="1.43M","Hermes updates the same hidden overlay");
+        Check(nativeTray.Preview.Card.Readout=="1.43M  |  $20.93  |  \u2014" && Label("PriceValue").Text=="$20.93",
+              "combined tokens and API value reach the tray without changing the weekly limit");
+        Check((string)tip.Content=="1,434,568 tokens today","combined count on hover with no model or separate section");
         nativeTray.Reset();
         menu.Items[0].PerformClick();await Until(()=>widget.IsVisible,"tray command restores overlay");
         for(int k=0;k<5;k++){ Call("Toggle");Call("ShowPanel"); }
-        Record("third",200000); await Until(()=>Label("TokenValue").Text=="1.53M","reader survives five hide/show cycles");
+        Record("third",200000); await Until(()=>Label("TokenValue").Text=="1.63M","reader survives five hide/show cycles");
         Check(Math.Abs(widget.ActualWidth-size)<=1,"zoom retained across show/hide");
         bool closed=false;
         widget.Closed+=(s,e)=>closed=true;
@@ -205,7 +214,7 @@ class WindowTests {
         Check(!nativeTray.Tracking && !nativeTray.Preview.IsVisible,"Exit disposes the preview and hover timer");
         widget=NewWindow(); app.MainWindow=widget; widget.Show(); await Task.Delay(120);
         Check(Math.Abs(widget.ActualWidth-size)<=1,"zoom retained after full relaunch");
-        Check(widget.IsVisible && Label("TokenValue").Text=="1.53M","fresh instance reread the same total");
+        await Until(()=>widget.IsVisible && Label("TokenValue").Text=="1.63M","fresh instance reread the same combined total");
         Call("HidePanel");
         bool closedHidden=false;widget.Closed+=(s,e)=>closedHidden=true;
         var menu2=Get<Forms.ContextMenuStrip>("menu"); menu2.Items[2].PerformClick();
